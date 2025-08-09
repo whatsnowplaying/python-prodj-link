@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools >= 60", "versioningit"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "python-prodj-link"
+dynamic = ["dependencies", "optional-dependencies"]
+requires-python = ">=3.11,<3.14"
+version = "0.1.0"
+authors = [
+  {name = "Fabian Lesniak"},
+]
+maintainers = [
+  {name = "Fabian Lesniak"}
+]
+readme = "docs/README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+
+[project.urls]
+Homepage = "https://github.com/flesniak/python-prodj-link"
+Documentation = "https://github.com/flesniak/python-prodj-link/docs/README.md"
+Repository = "https://github.com/flesniak/python-prodj-link.git"
+Issues = "https://github.com/flesniak/python-prodj-link/issues"
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements-run.txt"] }
+optional-dependencies = { midiclock = {file = [
+  "requirements-midiclock.txt"] }, qt = { file = [
+  "requirements-qt.txt"] } }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+#log_cli = true
+addopts = [
+  "--cov-report=html",
+  "-ra",
+  "--durations=10",
+]
+log_level = "DEBUG"
