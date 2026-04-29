@@ -1,11 +1,11 @@
 import logging
 import os
 
-from prodj.data.exceptions import FatalQueryError
-from prodj.data.datastore import DataStore
-from prodj.pdblib.pdbdatabase import PDBDatabase
-from prodj.pdblib.usbanlzdatabase import UsbAnlzDatabase
-from prodj.network.rpcreceiver import ReceiveTimeout
+from .exceptions import FatalQueryError
+from .datastore import DataStore
+from ..pdblib.pdbdatabase import PDBDatabase
+from ..pdblib.usbanlzdatabase import UsbAnlzDatabase
+from ..network.rpcreceiver import ReceiveTimeout
 
 colors = ["none", "pink", "red", "orange", "yellow", "green", "aqua", "blue", "purple"]
 

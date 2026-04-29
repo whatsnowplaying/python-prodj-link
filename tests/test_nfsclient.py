@@ -1,31 +1,22 @@
 import unittest
-from unittest.mock import Mock, patch
-import socket
+from unittest.mock import AsyncMock, patch
 
 from prodj.network.nfsclient import NfsClient
-from prodj.network.packets_nfs import RpcMsg
 
-class MockSock(Mock):
-    def __init__(self, inet, type):
-        assert inet == socket.AF_INET
-        assert type == socket.SOCK_DGRAM
-        self.sent = list()
-
-    def sendto(self, data, host):
-        msg = RpcMsg.parse(data)
-        self.sent += msg
-        print(msg)
-
-class DbclientTestCase(unittest.TestCase):
+class NfsClientTestCase(unittest.TestCase):
     def setUp(self):
-        self.nc = NfsClient(None) # prodj object only required for enqueue_download_from_mount_info
-        # TODO: use unittest.mock for replacing socket module
-        # self.sock = MockSock
-        # NfsClient.socket.socket = self.sock
+        self.nc = NfsClient(None)
 
-        # assert self.sock.binto.called
+    def tearDown(self):
+        if self.nc.loop.is_running():
+            self.nc.stop()
 
-    @patch('socket.socket', new=MockSock)
-    @patch('prodj.network.nfsclient.select')
-    def test_buffer_download(self, select):
-        self.nc.enqueue_buffer_download("1.1.1.1", "usb", "/folder/file")
+    @patch('socket.socket')
+    def test_buffer_download_enqueues(self, mock_socket):
+        mock_socket.return_value.bind.return_value = None
+        self.nc.handle_download = AsyncMock(return_value=b"data")
+        self.nc.start()
+        result = self.nc.enqueue_buffer_download("1.1.1.1", "usb", "/folder/file")
+        self.nc.stop()
+        self.assertEqual(result, b"data")
+        self.nc.handle_download.assert_awaited_once()

@@ -2,7 +2,7 @@ import time
 import logging
 from datetime import datetime
 
-from prodj.network.packets_dump import pretty_flags
+from ..network.packets_dump import pretty_flags
 
 class ClientList:
   def __init__(self, prodj):

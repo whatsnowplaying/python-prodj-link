@@ -4,13 +4,13 @@ from threading import Thread
 from select import select
 from enum import Enum
 
-from prodj.core.clientlist import ClientList
-from prodj.core.vcdj import Vcdj
-from prodj.data.dataprovider import DataProvider
-from prodj.network.nfsclient import NfsClient
-from prodj.network.ip import guess_own_iface
-from prodj.network import packets
-from prodj.network import packets_dump
+from .clientlist import ClientList
+from .vcdj import Vcdj
+from ..data.dataprovider import DataProvider
+from ..network.nfsclient import NfsClient
+from ..network.ip import guess_own_iface
+from ..network import packets
+from ..network import packets_dump
 
 class OwnIpStatus(Enum):
   notNeeded = 1,

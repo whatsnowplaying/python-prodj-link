@@ -3,10 +3,10 @@ import logging
 from select import select
 from construct import MappingError, StreamError, RangeError, byte2int
 
-from prodj.network import packets
-from prodj.data import dataprovider
-from prodj.data.exceptions import FatalQueryError, TemporaryQueryError
-from prodj.pdblib.usbanlz import AnlzTag
+from ..network import packets
+from . import dataprovider
+from .exceptions import FatalQueryError, TemporaryQueryError
+from ..pdblib.usbanlz import AnlzTag
 
 metadata_type = {
   0x0000: "mount_path",

@@ -1,37 +1,23 @@
 [build-system]
-requires = ["setuptools >= 60", "versioningit"]
+requires = ["setuptools>=60"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "python-prodj-link"
-dynamic = ["dependencies", "optional-dependencies"]
-requires-python = ">=3.11,<3.14"
+name = "prodj-link"
 version = "0.1.0"
-authors = [
-  {name = "Fabian Lesniak"},
+description = "Pioneer ProDJ Link protocol library (no Qt dependency)"
+requires-python = ">=3.10"
+dependencies = [
+    "construct>=2.10,<3",
+    "netifaces-plus>=0.12",
 ]
-maintainers = [
-  {name = "Fabian Lesniak"}
-]
-readme = "docs/README.md"
-license = "Apache-2.0"
-license-files = ["LICENSE"]
 
-[project.urls]
-Homepage = "https://github.com/flesniak/python-prodj-link"
-Documentation = "https://github.com/flesniak/python-prodj-link/docs/README.md"
-Repository = "https://github.com/flesniak/python-prodj-link.git"
-Issues = "https://github.com/flesniak/python-prodj-link/issues"
-
-[tool.setuptools.dynamic]
-dependencies = { file = ["requirements-run.txt"] }
-optional-dependencies = { midiclock = {file = [
-  "requirements-midiclock.txt"] }, qt = { file = [
-  "requirements-qt.txt"] } }
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["prodj*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-#log_cli = true
 addopts = [
   "--cov-report=html",
   "-ra",
