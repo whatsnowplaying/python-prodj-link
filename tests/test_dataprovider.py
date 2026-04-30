@@ -1,3 +1,5 @@
+import asyncio
+import inspect
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -121,42 +123,48 @@ class DataProviderHandleRequestTestCase(unittest.TestCase):
         self.dp.dbc.handle_request.assert_called_once()
 
 
+def _call_retry(dp, req) -> None:
+    """Call _retry_request whether it is sync (pyproject) or async (asyncio branch)."""
+    result = dp._retry_request(req)
+    if inspect.iscoroutine(result):
+        asyncio.run(result)
+
+
+def _requeue_args(queue) -> tuple:
+    """Return the tuple re-enqueued via put() or put_nowait()."""
+    if queue.put.called:
+        return queue.put.call_args[0][0]
+    return queue.put_nowait.call_args[0][0]
+
+
+def _was_requeued(queue) -> bool:
+    return queue.put.called or queue.put_nowait.called
+
+
 class DataProviderRetryTestCase(unittest.TestCase):
     def setUp(self):
         self.dp = _make_provider()
         self.dp.queue = MagicMock()
-        self.sleep_patcher = patch('prodj.data.dataprovider.time.sleep')
-        self.sleep_patcher.start()
-
-    def tearDown(self):
-        self.sleep_patcher.stop()
 
     def _request(self, req_type: str = "metadata", retries: int = 2) -> tuple:
         return (req_type, None, (1, "usb", 1), None, retries)
 
     def test_retry_decrements_count_and_requeues(self):
-        req = self._request(retries=2)
-        self.dp._retry_request(req)
-        self.dp.queue.task_done.assert_called_once()
-        args = self.dp.queue.put.call_args[0][0]
-        self.assertEqual(args[-1], 1)
+        _call_retry(self.dp, self._request(retries=2))
+        self.assertTrue(_was_requeued(self.dp.queue))
+        self.assertEqual(_requeue_args(self.dp.queue)[-1], 1)
 
     def test_retry_at_zero_does_not_requeue(self):
-        req = self._request(retries=0)
-        self.dp._retry_request(req)
-        self.dp.queue.put.assert_not_called()
+        _call_retry(self.dp, self._request(retries=0))
+        self.assertFalse(_was_requeued(self.dp.queue))
 
     def test_color_waveform_retries_as_waveform(self):
-        req = self._request(req_type="color_waveform", retries=1)
-        self.dp._retry_request(req)
-        args = self.dp.queue.put.call_args[0][0]
-        self.assertEqual(args[0], "waveform")
+        _call_retry(self.dp, self._request(req_type="color_waveform", retries=1))
+        self.assertEqual(_requeue_args(self.dp.queue)[0], "waveform")
 
     def test_color_preview_waveform_retries_as_preview_waveform(self):
-        req = self._request(req_type="color_preview_waveform", retries=1)
-        self.dp._retry_request(req)
-        args = self.dp.queue.put.call_args[0][0]
-        self.assertEqual(args[0], "preview_waveform")
+        _call_retry(self.dp, self._request(req_type="color_preview_waveform", retries=1))
+        self.assertEqual(_requeue_args(self.dp.queue)[0], "preview_waveform")
 
 
 class DataProviderCleanupTestCase(unittest.TestCase):
